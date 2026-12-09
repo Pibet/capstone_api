@@ -45,4 +45,13 @@ RoomBooking.find_or_create_by!(booking_code: "BK-2026-002") do |b|
   b.status = "pending"
 end
 
+RoomBooking.find_or_create_by!(booking_code: "BK-2026-003") do |b|
+  b.user = student_1
+  b.room = aula
+  b.start_time = Time.zone.parse("2026-12-15 09:00:00")
+  b.end_time = Time.zone.parse("2026-12-15 11:00:00")
+  b.purpose = "Seminar Capstone (sudah disetujui)"
+  b.status = "approved"
+end
+
 puts "Seed selesai -> Users: #{User.count}, Rooms: #{Room.count}, Bookings: #{RoomBooking.count}"
