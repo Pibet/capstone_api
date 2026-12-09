@@ -1,0 +1,9 @@
+student:
+  name: Mahasiswa Uji
+  email: mahasiswa.uji@example.test
+  role: student
+
+admin:
+  name: Admin Uji
+  email: admin.uji@example.test
+  role: admin

@@ -1,20 +1,34 @@
 class RoomBooking < ApplicationRecord
+  STATUSES = %w[pending approved rejected].freeze
+
   belongs_to :user
   belongs_to :room
 
   validates :booking_code, presence: true, uniqueness: true
   validates :start_time, :end_time, :purpose, presence: true
-  validates :status, presence: true, inclusion: { in: %w[pending approved rejected] }
+  validates :status, presence: true, inclusion: { in: STATUSES }
   validate :end_time_must_be_after_start_time
+
+  # Aturan data: definisi "jadwal beririsan" dan "booking aktif" hidup di model,
+  # sehingga dipakai ulang oleh service create maupun approve.
+  scope :approved, -> { where(status: "approved") }
+  scope :pending, -> { where(status: "pending") }
+  scope :overlapping, ->(start_time, end_time) { where("start_time < ? AND end_time > ?", end_time, start_time) }
+
+  # Kode acak (bukan COUNT + 1) supaya tidak bentrok saat request bersamaan;
+  # keunikan tetap dijaga index unik idx_room_bookings_unique_code.
+  def self.generate_code(now = Time.current)
+    "BK-#{now.year}-#{SecureRandom.hex(3).upcase}"
+  end
 
   def approve_booking!(simulate_failure: false)
     ActiveRecord::Base.transaction do
       update!(status: "approved")
 
       room.room_bookings
-          .where(status: "pending")
+          .pending
           .where.not(id: id)
-          .where("start_time < ? AND end_time > ?", end_time, start_time)
+          .overlapping(start_time, end_time)
           .update_all(status: "rejected", updated_at: Time.current)
 
       raise ActiveRecord::Rollback, "Simulasi gagal di tengah transaksi" if simulate_failure

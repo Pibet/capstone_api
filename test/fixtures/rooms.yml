@@ -1,0 +1,17 @@
+lab:
+  code: LAB-T1
+  name: Lab Uji
+  capacity: 30
+  available: true
+
+aula:
+  code: AULA-T1
+  name: Aula Uji
+  capacity: 100
+  available: true
+
+closed:
+  code: CLOSED-T1
+  name: Ruang Renovasi
+  capacity: 20
+  available: false

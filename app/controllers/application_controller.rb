@@ -1,14 +1,3 @@
 class ApplicationController < ActionController::API
-  rescue_from ActiveRecord::RecordNotFound, with: :render_not_found
-
-  private
-
-  def render_not_found(_error)
-    render json: {
-      error: {
-        code: "NOT_FOUND",
-        message: "Resource tidak ditemukan"
-      }
-    }, status: :not_found
-  end
+  include ApiErrorHandling
 end

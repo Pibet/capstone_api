@@ -5,26 +5,16 @@ module Api
 
       def index
         rooms = Room.order(:id)
-        render json: { data: rooms }, status: :ok
+        render json: { data: rooms.map { |room| RoomSerializer.new(room).as_json } }, status: :ok
       end
 
       def show
-        render json: { data: @room }, status: :ok
+        render json: { data: RoomSerializer.new(@room).as_json }, status: :ok
       end
 
       def create
-        room = Room.new(room_params)
-        if room.save
-          render json: { data: room }, status: :created
-        else
-          render json: {
-            error: {
-              code: "VALIDATION_ERROR",
-              message: "Data tidak valid",
-              fields: room.errors.to_hash
-            }
-          }, status: :unprocessable_entity
-        end
+        room = Room.create!(room_params)
+        render json: { data: RoomSerializer.new(room).as_json }, status: :created
       end
 
       def destroy
@@ -39,7 +29,7 @@ module Api
       end
 
       def room_params
-        params.require(:room).permit(:name, :capacity, :available, :description)
+        params.require(:room).permit(:code, :name, :capacity, :available, :description)
       end
     end
   end
